@@ -1,0 +1,17 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>الإدارة</title>
+<style>body{background:#07070d;color:#fff;font-family:sans-serif;max-width:440px;margin:auto;padding:20px;text-align:center}input,button{font:inherit;box-sizing:border-box;width:100%;margin:6px 0;padding:12px;border-radius:14px;border:1px solid #b9c0ff;background:#1b1d2c;color:#fff}input[type=color]{height:50px}</style></head><body>
+<h2>الإدارة</h2><div id="login"><input id="pw" type="password" placeholder="كلمة السر"><button id="go">دخول</button></div>
+<div id="panel" hidden><p>الكلام (سيب الخانة فاضية لو مش هتغيرها)</p><div id="f"></div><p>اللون</p><input id="col" type="color" value="#b9c0ff"><p>اللوجو</p><input id="file" type="file" accept="image/*"><p>اللينكات</p><input id="n" placeholder="اسم القناة"><input id="u" dir="ltr" placeholder="https://t.me/..."><button id="add">أضف</button><div id="dl"></div><button id="save">نزّل config.json</button></div><p id="msg"></p>
+<script>
+const $=i=>document.getElementById(i),N=["اسم الموقع","الترحيب","Hello","عنوان المربع الصغير","عنوان المربع الكبير","كلام المربع","رسالة 1","رسالة 2","رسالة 3","رسالة 4","عنوان صفحة القنوات"];
+let C={t:{},l:[],c:"",logo:""};
+function list(){$("dl").replaceChildren(...C.l.map((x,i)=>{const b=document.createElement("button");b.textContent="حذف "+x.n;b.onclick=()=>{C.l.splice(i,1);list()};return b}))}
+$("go").onclick=async()=>{if($("pw").value!=="soed1"){$("msg").textContent="كلمة السر غلط";return}
+try{Object.assign(C,await(await fetch("config.json",{cache:"no-store"})).json())}catch(e){}
+$("f").replaceChildren(...N.map((n,i)=>{const e=document.createElement("input");e.placeholder=n;e.value=C.t[i]||"";e.oninput=()=>C.t[i]=e.value;return e}));
+if(C.c)$("col").value=C.c;list();$("login").hidden=true;$("panel").hidden=false;$("msg").textContent=""};
+$("col").oninput=e=>C.c=e.target.value;
+$("add").onclick=()=>{const n=$("n").value.trim(),u=$("u").value.trim();if(!n||!u.startsWith("https://t.me/")){$("msg").textContent="اكتب الاسم ولينك يبدأ بـ https://t.me/";return}C.l.push({n,u});list();$("n").value=$("u").value="";$("msg").textContent="اتضاف"};
+$("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;const bm=await createImageBitmap(f),c=document.createElement("canvas");c.width=c.height=256;const s=Math.min(bm.width,bm.height);c.getContext("2d").drawImage(bm,(bm.width-s)/2,(bm.height-s)/2,s,s,0,0,256,256);C.logo=c.toDataURL();$("msg").textContent="اللوجو جاهز"};
+$("save").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(C)],{type:"application/json"}));a.download="config.json";a.click()};
+</script></body></html>
